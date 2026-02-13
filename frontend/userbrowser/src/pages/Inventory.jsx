@@ -77,10 +77,10 @@ function Inventory() {
     setPage(1);
   };
 
-  const vehicleTypes = ['Sedan', 'SUV', 'Truck', 'Electric', 'Motorcycle', 'Van', 'Convertible', 'Pickup'];
-  const makes = ['Toyota', 'Honda', 'BMW', 'Ford', 'Tesla', 'Chevrolet', 'Mercedes-Benz', 'Harley-Davidson', 'Yamaha', 'Porsche', 'Lucid', 'Freightliner'];
-  const fuelTypes = ['gasoline', 'diesel', 'electric', 'hybrid'];
-  const transmissions = ['automatic', 'manual', 'semi-automatic'];
+  const vehicleTypes = ['Car', 'SUV', 'Truck', 'Van', 'Motorcycle', 'Electric'];
+  const makes = ['Toyota', 'Honda', 'BMW', 'Ford', 'Tesla', 'Mercedes'];
+  const fuelTypes = ['Gasoline', 'Diesel', 'Electric', 'Hybrid'];
+  const transmissions = ['Automatic', 'Manual', 'Semi-Automatic'];
 
   return (
     <section className="page">

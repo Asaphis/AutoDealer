@@ -1,11 +1,16 @@
 const API_BASE = '/api';
 
 async function fetchAPI(endpoint, options = {}) {
+  const token = localStorage.getItem('userToken');
+  
+  const headers = {
+    'Content-Type': 'application/json',
+    ...(token && { Authorization: `Bearer ${token}` }),
+    ...options.headers
+  };
+
   const response = await fetch(`${API_BASE}${endpoint}`, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...options.headers
-    },
+    headers,
     ...options
   });
 
@@ -40,4 +45,36 @@ export const inquiryAPI = {
 
 export const brandingAPI = {
   get: () => fetchAPI('/branding')
+};
+
+export const userAPI = {
+  login: (email, password) => fetchAPI('/users/login', {
+    method: 'POST',
+    body: JSON.stringify({ email, password })
+  }),
+  
+  register: (userData) => fetchAPI('/users/register', {
+    method: 'POST',
+    body: JSON.stringify(userData)
+  }),
+  
+  getProfile: () => fetchAPI('/users/profile'),
+  
+  getFavorites: () => fetchAPI('/users/favorites'),
+  
+  addFavorite: (vehicleId) => fetchAPI('/users/favorites', {
+    method: 'POST',
+    body: JSON.stringify({ vehicleId })
+  }),
+  
+  removeFavorite: (vehicleId) => fetchAPI(`/users/favorites/${vehicleId}`, {
+    method: 'DELETE'
+  })
+};
+
+export default {
+  vehicleAPI,
+  inquiryAPI,
+  brandingAPI,
+  userAPI
 };

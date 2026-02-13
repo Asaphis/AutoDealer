@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { vehicleAPI, inquiryAPI } from '../utils/api';
+import { useAuth } from '../context/AuthContext';
 
 function VehicleDetail() {
   const { id } = useParams();
@@ -16,10 +17,17 @@ function VehicleDetail() {
   });
   const [submitting, setSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState(null);
+  const { user, addToFavorites, removeFromFavorites, isFavorite: checkIsFavorite, fetchFavorites } = useAuth();
 
   useEffect(() => {
     loadVehicle();
   }, [id]);
+
+  useEffect(() => {
+    if (user) {
+      fetchFavorites();
+    }
+  }, [user]);
 
   const loadVehicle = async () => {
     try {
@@ -78,6 +86,19 @@ function VehicleDetail() {
     }
   };
 
+  const handleFavoriteClick = async () => {
+    if (!user) {
+      alert('Please sign in to save this vehicle to your favorites');
+      return;
+    }
+
+    if (isFavorite) {
+      await removeFromFavorites(vehicle.id);
+    } else {
+      await addToFavorites(vehicle.id);
+    }
+  };
+
   if (loading) {
     return (
       <div className="loading" style={{ minHeight: '60vh' }}>
@@ -102,6 +123,7 @@ function VehicleDetail() {
 
   const defaultImage = 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=800';
   const images = vehicle.photos?.length > 0 ? vehicle.photos : [defaultImage];
+  const isFavorite = user && checkIsFavorite(vehicle.id);
 
   return (
     <section className="vehicle-detail">
@@ -136,6 +158,18 @@ function VehicleDetail() {
                 ))}
               </div>
             )}
+
+            {/* Save Button */}
+            <button
+              onClick={handleFavoriteClick}
+              className={`save-favorite-btn ${isFavorite ? 'saved' : ''}`}
+              title={isFavorite ? 'Remove from favorites' : 'Save to favorites'}
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill={isFavorite ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+              </svg>
+              {isFavorite ? 'Saved' : 'Save'}
+            </button>
           </div>
 
           {/* Info */}
@@ -321,6 +355,35 @@ function VehicleDetail() {
           ← Back to Inventory
         </Link>
       </div>
+
+      <style>{`
+        .save-favorite-btn {
+          position: absolute;
+          top: 16px;
+          left: 16px;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 10px 16px;
+          background: white;
+          border: none;
+          border-radius: 8px;
+          font-weight: 500;
+          cursor: pointer;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+          transition: all 0.2s ease;
+        }
+
+        .save-favorite-btn:hover {
+          transform: scale(1.05);
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .save-favorite-btn.saved {
+          background: #dc2626;
+          color: white;
+        }
+      `}</style>
     </section>
   );
 }

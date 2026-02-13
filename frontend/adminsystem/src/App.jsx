@@ -783,4 +783,38 @@ function Branding() {
           <div className="form-row">
             <div className="form-group">
               <label>Contact Email</label>
-              <input type="email" className="form-control" value={formData.contactEmail} onChange={(e) => setFormData({...formD
+              <input type="email" className="form-control" value={formData.contactEmail} onChange={(e) => setFormData({...formData, contactEmail: e.target.value})} />
+            </div>
+            <div className="form-group">
+              <label>Contact Phone</label>
+              <input type="text" className="form-control" value={formData.contactPhone} onChange={(e) => setFormData({...formData, contactPhone: e.target.value})} />
+            </div>
+          </div>
+          
+          <div className="form-group" style={{ marginBottom: '16px' }}>
+            <label>Address</label>
+            <textarea className="form-control" rows="2" value={formData.contactAddress} onChange={(e) => setFormData({...formData, contactAddress: e.target.value})}></textarea>
+          </div>
+          
+          <h3 style={{ margin: '24px 0 16px' }}>Colors</h3>
+          <div className="form-row">
+            <div className="form-group">
+              <label>Primary Color</label>
+              <input type="color" className="form-control" value={formData.primaryColor} onChange={(e) => setFormData({...formData, primaryColor: e.target.value})} style={{ height: '42px', padding: '4px' }} />
+            </div>
+            <div className="form-group">
+              <label>Secondary Color</label>
+              <input type="color" className="form-control" value={formData.secondaryColor} onChange={(e) => setFormData({...formData, secondaryColor: e.target.value})} style={{ height: '42px', padding: '4px' }} />
+            </div>
+          </div>
+          
+          <button type="submit" className="btn btn-primary btn-lg" disabled={loading}>
+            {loading ? 'Saving...' : 'Save Branding'}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+export default App;

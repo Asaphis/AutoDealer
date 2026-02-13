@@ -41,11 +41,11 @@ const Vehicle = sequelize.define('Vehicle', {
     allowNull: true
   },
   fuelType: {
-    type: DataTypes.ENUM('gasoline', 'diesel', 'electric', 'hybrid', 'petrol', 'lpg', 'cng'),
+    type: DataTypes.STRING(50),
     defaultValue: 'gasoline'
   },
   transmission: {
-    type: DataTypes.ENUM('automatic', 'manual', 'semi-automatic', 'cvt'),
+    type: DataTypes.STRING(50),
     defaultValue: 'automatic'
   },
   color: {
@@ -61,11 +61,11 @@ const Vehicle = sequelize.define('Vehicle', {
     defaultValue: 'USD'
   },
   vehicleType: {
-    type: DataTypes.ENUM('car', 'truck', 'motorcycle', 'electric', 'heavy', 'suv', 'van', 'Coupe', 'Sedan', 'Hatchback', 'Wagon', 'Convertible', 'SUV', 'Pickup'),
+    type: DataTypes.STRING(50),
     defaultValue: 'car'
   },
   status: {
-    type: DataTypes.ENUM('available', 'sold', 'reserved', 'pending'),
+    type: DataTypes.STRING(50),
     defaultValue: 'available'
   },
   location: {
@@ -123,7 +123,7 @@ const Vehicle = sequelize.define('Vehicle', {
     { fields: ['make', 'model'] },
     { fields: ['year'] },
     { fields: ['price'] },
-    { fields: ['vehicleType'] },
+    { fields: ['vehicle_type'] },
     { fields: ['status'] },
     { fields: ['vin'] },
     { fields: ['slug'] }

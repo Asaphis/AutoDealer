@@ -12,4 +12,20 @@ const sequelize = new Sequelize(
     dialectOptions: {
       ssl: process.env.DB_SSL === 'true' ? {
         rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED === 'false' ? false : true
-      } : fal
+      } : false
+    },
+    logging: console.log,
+    pool: {
+      max: 5,
+      min: 0,
+      acquire: 30000,
+      idle: 10000
+    },
+    define: {
+      timestamps: true,
+      underscored: true
+    }
+  }
+);
+
+module.exports = sequelize;
