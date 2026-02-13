@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate, Link, useParams } from 'react-router-dom';
+import { Routes, Route, Navigate, Link, useNavigate } from 'react-router-dom';
 import { useState, createContext, useContext, useEffect } from 'react';
 
 const AuthContext = createContext(null);
@@ -8,7 +8,15 @@ export const useAuth = () => useContext(AuthContext);
 function App() {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(localStorage.getItem('adminToken'));
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (localStorage.getItem('adminToken')) {
+      setLoading(false);
+    } else {
+      setLoading(false);
+    }
+  }, []);
 
   const login = async (email, password) => {
     const response = await fetch('/api/auth/login', {
@@ -79,6 +87,7 @@ function LoadingScreen() {
 
 function LoginPage() {
   const { login } = useAuth();
+  const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -91,6 +100,7 @@ function LoginPage() {
     
     try {
       await login(email, password);
+      navigate('/dashboard');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -189,6 +199,7 @@ function AdminLayout() {
       
       <main className="main-content">
         <Routes>
+          <Route path="/" element={<Navigate to="/dashboard" replace />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/vehicles" element={<Vehicles />} />
           <Route path="/vehicles/new" element={<VehicleForm />} />
