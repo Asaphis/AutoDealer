@@ -61,10 +61,10 @@ const Inquiry = sequelize.define('Inquiry', {
 }, {
   tableName: 'inquiries',
   indexes: [
-    { fields: ['vehicleId'] },
+    { fields: ['vehicle_id'] },
     { fields: ['email'] },
     { fields: ['status'] },
-    { fields: ['createdAt'] }
+    { fields: ['created_at'] }
   ]
 });
 
