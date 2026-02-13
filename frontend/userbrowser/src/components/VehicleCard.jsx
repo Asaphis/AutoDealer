@@ -1,11 +1,8 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { useState } from 'react';
 
-function VehicleCard({ vehicle, isFavorite = false, onRemoveFavorite = null }) {
-  const { user, addToFavorites, removeFromFavorites, isFavorite: checkIsFavorite } = useAuth();
-  const [saving, setSaving] = useState(false);
-  const [isFav, setIsFav] = useState(isFavorite);
+function VehicleCard({ vehicle, viewMode = 'grid', isFavorite = false, onToggleFavorite }) {
+  const { user } = useAuth();
 
   const formatPrice = (price, currency = 'USD') => {
     return new Intl.NumberFormat('en-US', {
@@ -19,130 +16,128 @@ function VehicleCard({ vehicle, isFavorite = false, onRemoveFavorite = null }) {
     return new Intl.NumberFormat('en-US').format(num);
   };
 
-  const mainPhoto = vehicle.photos?.[0] || 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=800';
-
-  const handleFavoriteClick = async (e) => {
+  const handleFavoriteClick = (e) => {
     e.preventDefault();
     e.stopPropagation();
-
-    if (!user) {
-      alert('Please sign in to save vehicles to your favorites');
-      return;
+    if (onToggleFavorite) {
+      onToggleFavorite();
     }
+  };
 
-    setSaving(true);
-
-    if (isFav) {
-      await removeFromFavorites(vehicle.id);
-      if (onRemoveFavorite) {
-        onRemoveFavorite(vehicle.id);
-      }
-      setIsFav(false);
+  const handleShare = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const url = window.location.origin + `/vehicle/${vehicle.id}`;
+    const text = `Check out this ${vehicle.year} ${vehicle.make} ${vehicle.model}`;
+    
+    if (navigator.share) {
+      navigator.share({
+        title: `${vehicle.year} ${vehicle.make} ${vehicle.model}`,
+        text: text,
+        url: url
+      });
     } else {
-      await addToFavorites(vehicle.id);
-      setIsFav(true);
+      navigator.clipboard.writeText(url);
+      alert('Link copied to clipboard!');
     }
-
-    setSaving(false);
   };
 
   return (
-    <article className="vehicle-card">
-      <Link to={`/vehicle/${vehicle.id}`} className="vehicle-image">
-        <img src={mainPhoto} alt={`${vehicle.year} ${vehicle.make} ${vehicle.model}`} />
+    <Link to={`/vehicle/${vehicle.id}`} className="vehicle-card">
+      <div className="vehicle-image">
+        <img 
+          src={vehicle.photos?.[0] || 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=800'} 
+          alt={`${vehicle.year} ${vehicle.make} ${vehicle.model}`}
+          loading="lazy"
+        />
+        
+        {/* Badges */}
         <div className="vehicle-badges">
           {vehicle.featured && <span className="badge badge-featured">Featured</span>}
+          {vehicle.status === 'new' && <span className="badge badge-new">New</span>}
+          {vehicle.fuelType === 'electric' && <span className="badge badge-electric">Electric</span>}
         </div>
-        <span className="vehicle-status" style={{ 
-          background: vehicle.status === 'available' ? '#10b981' : '#f59e0b',
-          color: 'white'
-        }}>
-          {vehicle.status}
+        
+        {/* Status Badge */}
+        <span className={`vehicle-status ${vehicle.status}`}>
+          {vehicle.status === 'available' ? 'Available' : vehicle.status === 'sold' ? 'Sold' : 'Reserved'}
         </span>
 
-        {/* Favorite Button */}
+        {/* Action Buttons */}
         <button
+          className={`favorite-btn ${isFavorite ? 'active' : ''}`}
           onClick={handleFavoriteClick}
-          disabled={saving}
-          className={`favorite-btn ${isFav ? 'active' : ''}`}
-          title={isFav ? 'Remove from favorites' : 'Save to favorites'}
+          title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill={isFav ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill={isFavorite ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2">
             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
           </svg>
         </button>
-      </Link>
+      </div>
       
       <div className="vehicle-content">
-        <h3 className="vehicle-title">
-          <Link to={`/vehicle/${vehicle.id}`}>
-            {vehicle.year} {vehicle.make} {vehicle.model}
-          </Link>
-        </h3>
+        <h3 className="vehicle-title">{vehicle.year} {vehicle.make} {vehicle.model}</h3>
         
         <div className="vehicle-meta">
-          <span>{vehicle.vehicleType}</span>
-          <span>•</span>
           <span>{formatNumber(vehicle.mileage)} mi</span>
           <span>•</span>
-          <span>{vehicle.fuelType}</span>
+          <span style={{ textTransform: 'capitalize' }}>{vehicle.fuelType}</span>
           <span>•</span>
-          <span>{vehicle.transmission}</span>
+          <span style={{ textTransform: 'capitalize' }}>{vehicle.transmission}</span>
         </div>
         
         <div className="vehicle-price">
           {formatPrice(vehicle.price, vehicle.currency)}
+          {vehicle.currency !== 'USD' && <span style={{ fontSize: '14px', fontWeight: '400', color: 'var(--gray-500)', marginLeft: '8px' }}>~{formatPrice(vehicle.price)} USD</span>}
         </div>
         
-        {vehicle.features && vehicle.features.length > 0 && (
-          <div className="vehicle-features">
-            {vehicle.features.slice(0, 3).map((feature, index) => (
-              <span key={index} className="feature">
-                ✓ {feature}
-              </span>
-            ))}
-            {vehicle.features.length > 3 && (
-              <span className="feature">+{vehicle.features.length - 3} more</span>
-            )}
+        <div className="vehicle-features">
+          <span className="feature">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            </svg>
+            {vehicle.vehicleType || 'Car'}
+          </span>
+          
+          {vehicle.engine && (
+            <span className="feature">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+              </svg>
+              {vehicle.engine}
+            </span>
+          )}
+          
+          {vehicle.color && (
+            <span className="feature">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 3v9l3 3" />
+              </svg>
+              {vehicle.color}
+            </span>
+          )}
+          
+          {vehicle.location && (
+            <span className="feature">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              {vehicle.location}
+            </span>
+          )}
+        </div>
+
+        {/* VIN Display */}
+        {vehicle.vin && (
+          <div style={{ fontSize: '11px', color: 'var(--gray-400)', fontFamily: 'monospace', marginTop: '8px' }}>
+            VIN: {vehicle.vin}
           </div>
         )}
       </div>
-
-      <style>{`
-        .favorite-btn {
-          position: absolute;
-          top: 12px;
-          right: 12px;
-          width: 36px;
-          height: 36px;
-          border-radius: 50%;
-          background: white;
-          border: none;
-          cursor: pointer;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-          transition: all 0.2s ease;
-          z-index: 10;
-        }
-
-        .favorite-btn:hover {
-          transform: scale(1.1);
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-        }
-
-        .favorite-btn.active {
-          background: #dc2626;
-          color: white;
-        }
-
-        .favorite-btn:disabled {
-          opacity: 0.6;
-          cursor: not-allowed;
-        }
-      `}</style>
-    </article>
+    </Link>
   );
 }
 

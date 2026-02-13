@@ -3,7 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 const sequelize = require('./config/database');
-const { Admin, Branding } = require('./models');
+const { Admin, Branding, Vehicle, User } = require('./models');
 
 // Import routes
 const authRoutes = require('./routes/authRoutes');
@@ -73,30 +73,51 @@ const startServer = async () => {
       lastName: 'User',
       role: 'super_admin'
     });
-    console.log('Admin user created.');
+    console.log('Admin user created: asaphis.org@gmail.com / admin123');
+    
+    // Create demo user
+    await User.create({
+      email: 'demo@example.com',
+      password: 'demo123',
+      firstName: 'Demo',
+      lastName: 'User',
+      phone: '+1234567890'
+    });
+    console.log('Demo user created: demo@example.com / demo123');
     
     // Create default branding
     await Branding.create({
-      dealerName: 'AutoDealer',
+      dealerName: 'AutoDealer Pro',
       primaryColor: '#2563eb',
       secondaryColor: '#1e40af',
       accentColor: '#3b82f6',
       backgroundColor: '#ffffff',
       textColor: '#1f2937',
-      contactEmail: 'sales@autodealer.com',
-      contactPhone: '+44 800 123 4567',
-      contactAddress: '123 Auto Drive, London, UK',
-      metaTitle: 'AutoDealer - Quality Vehicles',
-      metaDescription: 'Find your perfect vehicle',
+      contactEmail: 'sales@autodealerpro.com',
+      contactPhone: '+1 (800) 555-0123',
+      contactAddress: '123 Auto Drive, Los Angeles, CA 90001',
+      metaTitle: 'AutoDealer Pro - Quality Pre-Owned Vehicles',
+      metaDescription: 'Discover quality pre-owned and new vehicles at great prices. Browse our extensive inventory of cars, SUVs, trucks, and more.',
       currency: 'USD',
       currencySymbol: '$',
       isDefault: true
     });
-    console.log('Branding created.');
+    console.log('Default branding created.');
+    
+    // Seed sample vehicles if requested
+    if (process.env.SEED_DATA === 'true') {
+      console.log('Seeding sample vehicles...');
+      const { seedVehicles } = require('./seedData');
+      await seedVehicles();
+      console.log('Sample vehicles seeded.');
+    }
     
     app.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
-      console.log(`API: http://localhost:${PORT}/api`);
+      console.log(`\n🚀 Server running on port ${PORT}`);
+      console.log(`📡 API: http://localhost:${PORT}/api`);
+      console.log(`🔑 Admin Login: http://localhost:5174/login`);
+      console.log(`🌐 Frontend: http://localhost:5173`);
+      console.log('\nTo seed sample data, set SEED_DATA=true in .env file\n');
     });
   } catch (error) {
     console.error('Unable to start server:', error);
